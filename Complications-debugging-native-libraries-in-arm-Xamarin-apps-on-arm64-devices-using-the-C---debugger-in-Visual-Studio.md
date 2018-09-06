@@ -42,7 +42,7 @@ This meant that MIEngine would never find <var>./lib/gdbserver</var> and would a
     warning: Architecture rejected target-supplied description
     Reply contains invalid hex digit 59
 
-**Explanation**: The Visual Studio Tools for Xamarin extension is hard-coded to run `adb shell getprop ro.product.cpu.abi` on each launch and pass the result to MIEngine as `_launchOptions.TargetArchitecture`. Since the target device in this case is ARM64, that is what gets sent to MIEngine. So when MIEngine prepares the <var>.gdb</var> directory, it [downloads the 64-bit files](https://github.com/Microsoft/MIEngine/blob/d3152d2bdd9be805a43d1fc711804995c2870823/src/AndroidDebugLauncher/Launcher.cs#L354-L411) (like `app_process64`) from the device rather than the 32-bit files. This means that MIEngine tells `gdb` to run `-file-exec-and-symbols C:\\CsharpAndroidApp1\\CsharpAndroidApp1\\bin\\Debug\\.gdb\\app_process64`, which puts `gdb` in the incorrect **aarch64** architecture mode. This is turn causes `gdb` to fail when it tries to connect to the remote `gdbserver` (attached to an **arm** process).
+**Explanation**: The Visual Studio Tools for Xamarin extension is hard-coded to run `adb shell getprop ro.product.cpu.abi` on each launch and pass the result to MIEngine as `_launchOptions.TargetArchitecture`. Since the target device in this case is ARM64, that is what gets sent to MIEngine. So when MIEngine prepares the <var>.gdb</var> directory, it [downloads the 64-bit files](https://github.com/Microsoft/MIEngine/blob/d3152d2bdd9be805a43d1fc711804995c2870823/src/AndroidDebugLauncher/Launcher.cs#L354-L411) (like `app_process64`) from the device rather than the 32-bit files. This means that MIEngine tells `gdb` to run `-file-exec-and-symbols C:\\CsharpAndroidApp1\\CsharpAndroidApp1\\bin\\Debug\\.gdb\\app_process64`, which puts `gdb` in the incorrect **aarch64** architecture mode. This in turn causes `gdb` to fail when it tries to connect to the remote `gdbserver` (attached to an **arm** process).
 
 ## Hard-coding MIEngine to use `TargetArchitecture.ARM` doesn't quite work because then <var>./gdbserver</var> fails like <var>./lib/gdbserver</var> did
 
@@ -60,7 +60,7 @@ This is the same problem I had seen originally when running <var>./lib/gdbserver
 
 ## `gdbserver` is *always killed* if it is a 32-bit executable
 
-I was initially confused about why <var>./gdbserver</var> was not getting killed when that path was working fine before. After trying a variety of things to check if I had messed up the permissions or device environment somehow, I eventually thought to double-check the *contents* of the `gdbserver` executable.
+I was initially confused about why <var>./gdbserver</var> was now getting killed when that path was working fine before. After trying a variety of things to check if I had messed up the permissions or device environment somehow, I eventually thought to double-check the *contents* of the `gdbserver` executable.
 
 **Result**: The <var>./gdbserver</var> file was now a 32-bit executable. When I went back to launching with the unmodified MIEngine, I discovered that in that case the deployed <var>./gdbserver</var> was a **64-bit** executable.
 
