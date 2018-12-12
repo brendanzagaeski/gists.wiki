@@ -1,1 +1,2 @@
-Welcome to the gists wiki!
+* [Complications debugging native libraries in arm Xamarin apps on arm64 devices using the C++ debugger in Visual Studio](https://github.com/brendanzagaeski/gists/wiki/0000)
+* [Debug on a physical Android device from a Visual Studio instance that's running in a Hyper-V VM](https://github.com/brendanzagaeski/gists/wiki/0001)
